@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DNS Threat Hunting Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">🛡 DNS Threat Hunting</div>
+    <div class="subtitle">Real-Time DNS Monitoring</div>
+</nav>
+
+{% set counts = namespace(benign=0, anomalous=0) %}
+
+{% for r in records %}
+    {% if r.status == "Benign" %}
+        {% set counts.benign = counts.benign + 1 %}
+    {% elif r.status == "Anomalous" %}
+        {% set counts.anomalous = counts.anomalous + 1 %}
+    {% endif %}
+{% endfor %}
+
+<div class="container">
+
+    <!-- ===== FIXED SUMMARY COUNTERS ===== -->
+    <div class="summary">
+        <div class="box total">
+            <h3>Total Domains</h3>
+            <p>{{ records | length }}</p>
+        </div>
+
+        <div class="box benign">
+            <h3>Benign</h3>
+            <p>{{ counts.benign }}</p>
+        </div>
+
+        <div class="box anomaly">
+            <h3>Anomalies</h3>
+            <p>{{ counts.anomalous }}</p>
+        </div>
+    </div>
+    <!-- ===== END FIX ===== -->
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Domain</th>
+                    <th>Length</th>
+                    <th>Entropy</th>
+                    <th>Threat Type</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.domain }}</td>
+                    <td>{{ r.length }}</td>
+                    <td>{{ r.entropy }}</td>
+                    <td>{{ r.threat }}</td>
+                    <td>
+                        {% if r.status == "Anomalous" %}
+                            <span class="badge danger">Anomalous</span>
+                        {% else %}
+                            <span class="badge safe">Benign</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<footer>
+    Enhancing Threat Hunting through DNS Traffic Monitoring and Anomaly Detection
+</footer>
+
+</body>
+</html>
